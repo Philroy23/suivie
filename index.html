@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracker Promotrices</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .chart-container { height: 400px; }
+        input, select, textarea { font-size: 16px; }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .btn-success { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+    </style>
+    <meta name="theme-color" content="#667eea">
+</head>
+<body class="bg-gray-50">
+    <header class="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold"><i class="fas fa-chart-line mr-2"></i>Tracker Promotrices</h1>
+            <button id="roleBtn" class="bg-white bg-opacity-20 px-4 py-2 rounded-lg hover:bg-opacity-30 transition">
+                <i class="fas fa-user-cog mr-2"></i><span id="roleBtnText">Mode Admin</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Role Selection Modal -->
+    <div id="roleModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white p-6 rounded-lg shadow-xl max-w-sm mx-4">
+            <h2 class="text-xl font-bold mb-4">Choisir votre rôle</h2>
+            <div class="space-y-3">
+                <button onclick="setRole('promotrice')" class="w-full btn-success text-white p-3 rounded-lg font-medium">
+                    <i class="fas fa-user mr-2"></i>Promotrice
+                </button>
+                <button onclick="setRole('admin')" class="w-full btn-primary text-white p-3 rounded-lg font-medium">
+                    <i class="fas fa-user-shield mr-2"></i>Administrateur
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Password Modal -->
+    <div id="adminPasswordModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white p-6 rounded-lg shadow-xl max-w-sm mx-4">
+            <h2 class="text-xl font-bold mb-4">Accès Administrateur</h2>
+            <input type="password" id="adminPassword" placeholder="Mot de passe" class="w-full p-3 border rounded-lg mb-4">
+            <div class="space-y-3">
+                <button onclick="checkAdminPassword()" class="w-full btn-primary text-white p-3 rounded-lg font-medium">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Se connecter
+                </button>
+                <button onclick="closeAdminModal()" class="w-full bg-gray-500 text-white p-3 rounded-lg font-medium">Annuler</button>
+            </div>
+        </div>
+    </div>
+
+    <main class="container mx-auto p-4">
+        <!-- Promotrice Interface -->
+        <div id="promotriceInterface" class="hidden">
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800">
+                    <i class="fas fa-clipboard-list mr-2"></i>Saisie Quotidienne
+                </h2>
+
+                <form id="promotriceForm" class="space-y-4">
+                    <!-- Date du jour -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                        <input type="date" id="dateJour" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <!-- Informations Personnelles -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nom & Prénom</label>
+                            <input type="text" id="nomPrenom" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Numéro Téléphone</label>
+                            <input type="tel" id="telephone" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nom du Magasin</label>
+                            <input type="text" id="magasin" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Heure d'Arrivée</label>
+                            <input type="time" id="heureArrivee" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Heure de Départ</label>
+                            <input type="time" id="heureDepart" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+
+                    <!-- Stock -->
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <h3 class="font-semibold text-gray-800 mb-3">Gestion des Stocks</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Désignation</label>
+                                <input type="text" id="designation" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Stock de Départ</label>
+                                <input type="number" id="stockDepart" min="0" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" onchange="calculateStock()">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Stock Vendu</label>
+                                <input type="number" id="stockVendu" min="0" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" onchange="calculateStock()">
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Stock Restant (Calculé automatiquement)</label>
+                            <input type="number" id="stockRestant" readonly class="w-full p-3 border border-gray-300 rounded-lg bg-gray-100">
+                        </div>
+                    </div>
+
+                    <!-- Gadgets -->
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <h3 class="font-semibold text-gray-800 mb-3">Gadgets Distribués</h3>
+                        <div id="gadgetsContainer" class="space-y-3"></div>
+                    </div>
+
+                    <!-- Performance -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Personnes Approchées</label>
+                            <input type="number" id="personnesApprochees" min="0" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" onchange="calculateConversion()">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Personnes Ayant Acheté</label>
+                            <input type="number" id="personnesAchete" min="0" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" onchange="calculateConversion()">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Taux de Conversion (Calculé automatiquement)</label>
+                        <input type="text" id="tauxConversion" readonly class="w-full p-3 border border-gray-300 rounded-lg bg-gray-100">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Commentaires</label>
+                        <textarea id="commentaires" rows="3" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full btn-success text-white p-4 rounded-lg font-medium text-lg">
+                        <i class="fas fa-save mr-2"></i>Enregistrer les Données
+                    </button>
+                </form>
+            </div>
+
+            <!-- Statistiques Promotrice -->
+            <div class="mt-6 bg-white rounded-lg shadow-lg p-6">
+                <h3 class="text-xl font-bold mb-4 text-gray-800">
+                    <i class="fas fa-chart-bar mr-2"></i>Vos Statistiques
+                </h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-blue-100 p-4 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-blue-600" id="totalVentes">0</div>
+                        <div class="text-sm text-gray-600">Ventes Total</div>
+                    </div>
+                    <div class="bg-green-100 p-4 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-green-600" id="moyenneConversion">0%</div>
+                        <div class="text-sm text-gray-600">Taux Moyen</div>
+                    </div>
+                    <div class="bg-purple-100 p-4 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-purple-600" id="totalJours">0</div>
+                        <div class="text-sm text-gray-600">Jours Actifs</div>
+                    </div>
+                    <div class="bg-orange-100 p-4 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-orange-600" id="totalGadgets">0</div>
+                        <div class="text-sm text-gray-600">Gadgets Distribués</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Interface -->
+        <div id="adminInterface" class="hidden">
+            <!-- Gestion des Gadgets -->
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800">
+                    <i class="fas fa-gift mr-2"></i>Gestion des Gadgets
+                </h2>
+
+                <div class="flex gap-4 mb-4">
+                    <input type="text" id="nouveauGadget" placeholder="Nom du gadget" class="flex-1 p-3 border border-gray-300 rounded-lg">
+                    <button onclick="ajouterGadget()" class="btn-primary text-white px-6 py-3 rounded-lg">
+                        <i class="fas fa-plus mr-2"></i>Ajouter
+                    </button>
+                </div>
+
+                <div id="listeGadgets" class="space-y-2"></div>
+            </div>
+
+            <!-- Dashboard Admin -->
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800">
+                    <i class="fas fa-tachometer-alt mr-2"></i>Dashboard Administrateur
+                </h2>
+
+                <!-- Statistiques Globales -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-6 rounded-lg">
+                        <div class="text-3xl font-bold" id="adminTotalVentes">0</div>
+                        <div class="text-blue-100">Total Ventes</div>
+                    </div>
+                    <div class="bg-gradient-to-r from-green-500 to-green-600 text-white p-6 rounded-lg">
+                        <div class="text-3xl font-bold" id="adminTotalPromotrices">0</div>
+                        <div class="text-green-100">Promotrices Actives</div>
+                    </div>
+                    <div class="bg-gradient-to-r from-purple-500 to-purple-600 text-white p-6 rounded-lg">
+                        <div class="text-3xl font-bold" id="adminMoyenneConversion">0%</div>
+                        <div class="text-purple-100">Taux Moyen Global</div>
+                    </div>
+                    <div class="bg-gradient-to-r from-orange-500 to-orange-600 text-white p-6 rounded-lg">
+                        <div class="text-3xl font-bold" id="adminTotalGadgets">0</div>
+                        <div class="text-orange-100">Total Gadgets Distribués</div>
+                    </div>
+                </div>
+
+                <!-- Graphique -->
+                <div class="chart-container mb-6">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+
+                <!-- Liste des Promotrices -->
+                <div>
+                    <h3 class="text-xl font-bold mb-4">Performance par Promotrice</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full bg-white border border-gray-200 rounded-lg">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="px-4 py-3 text-left font-semibold">Nom</th>
+                                    <th class="px-4 py-3 text-left font-semibold">Ventes</th>
+                                    <th class="px-4 py-3 text-left font-semibold">Taux Conversion</th>
+                                    <th class="px-4 py-3 text-left font-semibold">Gadgets</th>
+                                    <th class="px-4 py-3 text-left font-semibold">Dernier Magasin</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Variables globales
+        let currentRole = 'promotrice';
+        let adminChart = null;
+        const ADMIN_PASSWORD = 'admin123';
+
+        // Helpers stockage
+        function getEntries() {
+            return JSON.parse(localStorage.getItem('entries') || '[]');
+        }
+        function setEntries(entries) {
+            localStorage.setItem('entries', JSON.stringify(entries));
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Pré-remplir la date
+            const dateInput = document.getElementById('dateJour');
+            if (dateInput) {
+                const today = new Date();
+                const yyyy = today.getFullYear();
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const dd = String(today.getDate()).padStart(2, '0');
+                dateInput.value = `${yyyy}-${mm}-${dd}`;
+            }
+
+            loadGadgets();
+            updateGadgetsDisplay();
+            updatePromotriceStats();
+            updateAdminDashboard();
+
+            // Montrer la modal de sélection de rôle au démarrage
+            document.getElementById('roleModal').classList.remove('hidden');
+
+            // Soumission du formulaire
+            document.getElementById('promotriceForm').addEventListener('submit', onSubmitForm);
+        });
+
+        // Gestion des rôles
+        function setRole(role) {
+            if (role === 'admin') {
+                document.getElementById('roleModal').classList.add('hidden');
+                document.getElementById('adminPasswordModal').classList.remove('hidden');
+            } else {
+                currentRole = role;
+                document.getElementById('roleModal').classList.add('hidden');
+                showInterface(role);
+            }
+        }
+
+        function checkAdminPassword() {
+            const password = document.getElementById('adminPassword').value;
+            if (password === ADMIN_PASSWORD) {
+                currentRole = 'admin';
+                document.getElementById('adminPasswordModal').classList.add('hidden');
+                showInterface('admin');
+            } else {
+                alert('Mot de passe incorrect');
+            }
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminPasswordModal').classList.add('hidden');
+            document.getElementById('roleModal').classList.remove('hidden');
+        }
+
+        function showInterface(role) {
+            document.getElementById('promotriceInterface').classList.add('hidden');
+            document.getElementById('adminInterface').classList.add('hidden');
+            if (role === 'admin') {
+                document.getElementById('adminInterface').classList.remove('hidden');
+                document.getElementById('roleBtnText').textContent = 'Mode Promotrice';
+                updateAdminDashboard();
+                loadGadgetsList();
+            } else {
+                document.getElementById('promotriceInterface').classList.remove('hidden');
+                document.getElementById('roleBtnText').textContent = 'Mode Admin';
+                updateGadgetsDisplay();
+                updatePromotriceStats();
+            }
+        }
+
+        document.getElementById('roleBtn').onclick = function() {
+            if (currentRole === 'admin') {
+                setRole('promotrice');
+            } else {
+                document.getElementById('roleModal').classList.remove('hidden');
+            }
+        };
+
+        // Gestion des gadgets (Admin)
+        function ajouterGadget() {
+            const nom = document.getElementById('nouveauGadget').value.trim();
+            if (nom) {
+                let gadgets = JSON.parse(localStorage.getItem('gadgets') || '[]');
+                if (!gadgets.includes(nom)) {
+                    gadgets.push(nom);
+                    localStorage.setItem('gadgets', JSON.stringify(gadgets));
+                    document.getElementById('nouveauGadget').value = '';
+                    loadGadgetsList();
+                    updateGadgetsDisplay();
+                    updateAdminDashboard();
+                }
+            }
+        }
+
+        function supprimerGadget(gadget) {
+            let gadgets = JSON.parse(localStorage.getItem('gadgets') || '[]');
+            gadgets = gadgets.filter(g => g !== gadget);
+            localStorage.setItem('gadgets', JSON.stringify(gadgets));
+            loadGadgetsList();
+            updateGadgetsDisplay();
+            updateAdminDashboard();
+        }
+
+        function loadGadgetsList() {
+            const gadgets = JSON.parse(localStorage.getItem('gadgets') || '[]');
+            const container = document.getElementById('listeGadgets');
+            container.innerHTML = '';
+            gadgets.forEach(gadget => {
+                const div = document.createElement('div');
+                div.className = 'flex justify-between items-center p-3 bg-gray-50 rounded-lg';
+                div.innerHTML = `
+                    <span class="font-medium">${gadget}</span>
+                    <button onclick="supprimerGadget('${gadget}')" class="text-red-500 hover:text-red-700">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function loadGadgets() {
+            return JSON.parse(localStorage.getItem('gadgets') || '[]');
+        }
+
+        // Affichage des gadgets pour le formulaire promotrice
+        function updateGadgetsDisplay() {
+            const container = document.getElementById('gadgetsContainer');
+            if (!container) return;
+            container.innerHTML = '';
+            const gadgets = loadGadgets();
+            if (gadgets.length === 0) {
+                const info = document.createElement('div');
+                info.className = 'text-sm text-gray-600';
+                info.textContent = 'Aucun gadget configuré. Demandez à un administrateur de les ajouter.';
+                container.appendChild(info);
+                return;
+            }
+            gadgets.forEach(gadget => {
+                const row = document.createElement('div');
+                row.className = 'grid grid-cols-2 gap-3 items-center';
+                row.innerHTML = `
+                    <div class="font-medium">${gadget}</div>
+                    <input type="number" min="0" value="0" class="p-2 border rounded" data-gadget="${gadget}">
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // Calculs
+        function calculateStock() {
+            const depart = Number(document.getElementById('stockDepart').value || 0);
+            const vendu = Number(document.getElementById('stockVendu').value || 0);
+            const restant = Math.max(depart - vendu, 0);
+            document.getElementById('stockRestant').value = restant;
+        }
+
+        function calculateConversion() {
+            const approches = Number(document.getElementById('personnesApprochees').value || 0);
+            const achete = Number(document.getElementById('personnesAchete').value || 0);
+            const taux = approches > 0 ? ((achete / approches) * 100) : 0;
+            document.getElementById('tauxConversion').value = `${taux.toFixed(1)}%`;
+        }
+
+        // Soumission du formulaire
+        function onSubmitForm(e) {
+            e.preventDefault();
+            const entry = collectFormData();
+            const entries = getEntries();
+            entries.push(entry);
+            setEntries(entries);
+            alert('Enregistré avec succès');
+            updatePromotriceStats();
+            updateAdminDashboard();
+            // Conserver identité mais réinitialiser quantitatifs
+            resetQuantitativeFields();
+        }
+
+        function collectFormData() {
+            const gadgetInputs = document.querySelectorAll('#gadgetsContainer input[data-gadget]');
+            const gadgetsMap = {};
+            let totalGadgetsCount = 0;
+            gadgetInputs.forEach(inp => {
+                const name = inp.getAttribute('data-gadget');
+                const qty = Number(inp.value || 0);
+                if (qty > 0) {
+                    gadgetsMap[name] = qty;
+                    totalGadgetsCount += qty;
+                }
+            });
+
+            const approches = Number(document.getElementById('personnesApprochees').value || 0);
+            const achete = Number(document.getElementById('personnesAchete').value || 0);
+            const taux = approches > 0 ? (achete / approches) * 100 : 0;
+
+            return {
+                date: document.getElementById('dateJour').value,
+                nomPrenom: document.getElementById('nomPrenom').value.trim(),
+                telephone: document.getElementById('telephone').value.trim(),
+                magasin: document.getElementById('magasin').value.trim(),
+                heureArrivee: document.getElementById('heureArrivee').value,
+                heureDepart: document.getElementById('heureDepart').value,
+                designation: document.getElementById('designation').value.trim(),
+                stockDepart: Number(document.getElementById('stockDepart').value || 0),
+                stockVendu: Number(document.getElementById('stockVendu').value || 0),
+                stockRestant: Number(document.getElementById('stockRestant').value || 0),
+                gadgets: gadgetsMap,
+                totalGadgetsDistribues: totalGadgetsCount,
+                personnesApprochees: approches,
+                personnesAchete: achete,
+                tauxConversion: taux,
+                commentaires: document.getElementById('commentaires').value.trim()
+            };
+        }
+
+        function resetQuantitativeFields() {
+            ['stockDepart','stockVendu','stockRestant','personnesApprochees','personnesAchete','commentaires'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (el.tagName === 'TEXTAREA') el.value = '';
+                else el.value = '';
+            });
+            calculateStock();
+            calculateConversion();
+            // gadgets à 0
+            document.querySelectorAll('#gadgetsContainer input[data-gadget]').forEach(inp => inp.value = 0);
+        }
+
+        // Statistiques Promotrice (filtrées sur le nom saisi)
+        function updatePromotriceStats() {
+            const name = document.getElementById('nomPrenom')?.value?.trim();
+            const entries = getEntries();
+            const filtered = name ? entries.filter(e => e.nomPrenom === name) : entries;
+
+            const totalVentes = filtered.reduce((sum, e) => sum + Number(e.personnesAchete || 0), 0);
+            const joursUniques = new Set(filtered.map(e => e.date)).size;
+            const totalApproches = filtered.reduce((sum, e) => sum + Number(e.personnesApprochees || 0), 0);
+            const totalAchete = filtered.reduce((sum, e) => sum + Number(e.personnesAchete || 0), 0);
+            const tauxMoyen = totalApproches > 0 ? (totalAchete / totalApproches) * 100 : 0;
+            const totalGadgets = filtered.reduce((sum, e) => sum + Number(e.totalGadgetsDistribues || 0), 0);
+
+            document.getElementById('totalVentes').textContent = String(totalVentes);
+            document.getElementById('moyenneConversion').textContent = `${tauxMoyen.toFixed(1)}%`;
+            document.getElementById('totalJours').textContent = String(joursUniques);
+            document.getElementById('totalGadgets').textContent = String(totalGadgets);
+        }
+
+        // Dashboard Admin
+        function updateAdminDashboard() {
+            const entries = getEntries();
+            // Stats globales
+            const totalVentes = entries.reduce((s, e) => s + Number(e.personnesAchete || 0), 0);
+            const promoters = new Set(entries.map(e => e.nomPrenom)).size;
+            const totalApproches = entries.reduce((s, e) => s + Number(e.personnesApprochees || 0), 0);
+            const totalAchete = entries.reduce((s, e) => s + Number(e.personnesAchete || 0), 0);
+            const tauxMoyen = totalApproches > 0 ? (totalAchete / totalApproches) * 100 : 0;
+            const totalGadgets = entries.reduce((s, e) => s + Number(e.totalGadgetsDistribues || 0), 0);
+
+            document.getElementById('adminTotalVentes').textContent = String(totalVentes);
+            document.getElementById('adminTotalPromotrices').textContent = String(promoters);
+            document.getElementById('adminMoyenneConversion').textContent = `${tauxMoyen.toFixed(1)}%`;
+            document.getElementById('adminTotalGadgets').textContent = String(totalGadgets);
+
+            // Table par promotrice
+            renderAdminTable(entries);
+
+            // Graphique par date (ventes par jour sur 14 derniers jours)
+            renderAdminChart(entries);
+        }
+
+        function renderAdminTable(entries) {
+            const tbody = document.getElementById('adminTableBody');
+            tbody.innerHTML = '';
+            const byName = {};
+            entries.forEach(e => {
+                if (!byName[e.nomPrenom]) {
+                    byName[e.nomPrenom] = { ventes: 0, approches: 0, gadgets: 0, lastMagasin: e.magasin, lastDate: e.date };
+                }
+                byName[e.nomPrenom].ventes += Number(e.personnesAchete || 0);
+                byName[e.nomPrenom].approches += Number(e.personnesApprochees || 0);
+                byName[e.nomPrenom].gadgets += Number(e.totalGadgetsDistribues || 0);
+                if (new Date(e.date) >= new Date(byName[e.nomPrenom].lastDate)) {
+                    byName[e.nomPrenom].lastDate = e.date;
+                    byName[e.nomPrenom].lastMagasin = e.magasin;
+                }
+            });
+            Object.entries(byName).forEach(([name, stats]) => {
+                const tr = document.createElement('tr');
+                tr.className = 'border-t';
+                const taux = stats.approches > 0 ? (stats.ventes / stats.approches) * 100 : 0;
+                tr.innerHTML = `
+                    <td class="px-4 py-3">${name}</td>
+                    <td class="px-4 py-3">${stats.ventes}</td>
+                    <td class="px-4 py-3">${taux.toFixed(1)}%</td>
+                    <td class="px-4 py-3">${stats.gadgets}</td>
+                    <td class="px-4 py-3">${stats.lastMagasin || ''}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderAdminChart(entries) {
+            const byDate = {};
+            entries.forEach(e => {
+                byDate[e.date] = (byDate[e.date] || 0) + Number(e.personnesAchete || 0);
+            });
+
+            // Derniers 14 jours
+            const labels = [];
+            const data = [];
+            for (let i = 13; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                const key = `${yyyy}-${mm}-${dd}`;
+                labels.push(`${dd}/${mm}`);
+                data.push(byDate[key] || 0);
+            }
+
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            if (adminChart) adminChart.destroy();
+            adminChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Ventes par jour',
+                        data,
+                        borderColor: '#4F46E5',
+                        backgroundColor: 'rgba(79,70,229,0.15)',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: true } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+
+
